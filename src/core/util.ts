@@ -1,0 +1,18 @@
+export const pad = (n: number) => String(n).padStart(2, '0');
+export const iso = (d: Date) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+export const parse = (s: string) => { const [a, b, c] = s.split('-').map(Number); return new Date(a, b - 1, c, 12); };
+export const todayIso = () => iso(new Date());
+export const addDays = (d: Date, n: number) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12); return x; };
+export const monday = (d: Date) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+export const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+export const DAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+export const cap = (s: string) => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+export const frDay = (s: string) => { const d = parse(s); return d.getDate() + ' ' + MONTHS[d.getMonth()]; };
+export const frShort = (s: string) => parse(s).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+export const frLong = (s: string) => { const d = parse(s); return cap(DAYS[d.getDay()]) + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()]; };
+export const dec = (x: number, n = 1) => (Math.round(x * 10 ** n) / 10 ** n).toString().replace('.', ',');
+export const eur = (x: number) => (Math.round((x || 0) * 100) / 100).toFixed(2).replace('.', ',') + ' €';
+export const plural = (n: number, a: string, b: string) => (n > 1 ? b : a);
+export const fmtInt = (x: number) => String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+export const nowTime = () => { const d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+export const num = (s: any) => { const v = parseFloat(String(s ?? '').replace(',', '.')); return isFinite(v) ? v : NaN; };

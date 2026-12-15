@@ -1,0 +1,10 @@
+node_modules
+dist
+dev-dist
+*.local
+# Jamais de données personnelles dans le dépôt
+*.json.bak
+sauvegarde*.json
+charpente-sauvegarde*.json
+planificateur-*.json
+.claude/
