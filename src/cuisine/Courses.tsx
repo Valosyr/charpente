@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Chips, Icon, Seg, Sheet, useToast } from '../core/ui';
+import { Chips, Icon, Seg, Sheet, useToast, Empty } from '../core/ui';
 import { db, setKV, uid } from '../core/db';
 import { eur, todayIso } from '../core/util';
 import { MP } from './mp';
@@ -77,7 +77,7 @@ export default function Courses({ c }: { c: CuisineData }) {
     <button className="icon-btn" aria-label="Semaine précédente" onClick={() => setOff(off - 1)}><Icon n="back" /></button>
     <b>{off === 0 ? 'Courses de cette semaine' : off === 1 ? 'Semaine prochaine' : off < 0 ? 'Semaine passée' : 'Dans ' + off + ' semaines'}</b>
     <button className="icon-btn" aria-label="Semaine suivante" disabled={off >= 2} onClick={() => setOff(off + 1)}><Icon n="next" /></button></div>;
-  if (!w) return <>{nav}<div className="card pastel"><p style={{ margin: 0 }}>Compose d’abord le menu de cette semaine dans l’onglet Menu : la liste se fait toute seule.</p></div></>;
+  if (!w) return <>{nav}<Empty icon="cart" title="Pas encore de liste">Compose le menu de la semaine dans l’onglet Menu : la liste de courses se fait toute seule.</Empty></>;
   const sh = shop(c, w);
   const order: string[] = (c.prefs.aisles && c.prefs.aisles.length ? c.prefs.aisles : MP.AISLES.map((a: any) => a[0]));
   const items = sh.items.filter((x: any) => !x.pantry && !x.covered && !x.skipped && !x.opt);

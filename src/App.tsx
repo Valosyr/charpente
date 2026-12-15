@@ -8,6 +8,8 @@ import Journal from './journal/Journal';
 import Evolution from './evolution/Evolution';
 import Settings from './core/Settings';
 import { TimersBar } from './core/timers';
+import Welcome from './core/Welcome';
+import { useKV } from './core/hooks';
 
 export type Tab = 'today' | 'cuisine' | 'sport' | 'journal' | 'evolution';
 export type Nav = { tab: Tab; sub?: string };
@@ -21,6 +23,8 @@ export default function App() {
     return TABS.some(t => t[0] === h[0]) ? { tab: h[0] as Tab, sub: h[1] } : { tab: 'today' };
   });
   const [settings, setSettings] = useState(false);
+  const [st, , stLoaded] = useKV<any>('settings', {});
+  const [hideWelcome, setHideWelcome] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -41,11 +45,14 @@ export default function App() {
   const tone = TABS.find(t => t[0] === nav.tab)![2];
   return (
     <div className={'app t-' + tone}>
+      <main className="view" key={nav.tab}>
       {nav.tab === 'today' && <Today go={go} openSettings={() => setSettings(true)} />}
       {nav.tab === 'cuisine' && <Cuisine sub={nav.sub} go={go} />}
       {nav.tab === 'sport' && <Sport sub={nav.sub} go={go} />}
       {nav.tab === 'journal' && <Journal sub={nav.sub} go={go} />}
       {nav.tab === 'evolution' && <Evolution go={go} />}
+      </main>
+      {stLoaded && st.firstRun && !st.welcomed && !hideWelcome && <Welcome onClose={() => setHideWelcome(true)} openSettings={() => setSettings(true)} />}
       {settings && <Settings onClose={() => setSettings(false)} />}
       <TimersBar />
       <nav className="tabbar" aria-label="Onglets">

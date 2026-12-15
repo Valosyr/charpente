@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Icon, Seg } from '../core/ui';
+import { Icon, Seg, Empty } from '../core/ui';
 import { useRows } from '../core/hooks';
 import { addDays, frLong, iso, MONTHS, parse, todayIso } from '../core/util';
 import { FAM, FAM_COLOR } from './rose';
@@ -30,7 +30,7 @@ function Timeline({ entries, open }: { entries: Entry[]; open: (e: Entry) => voi
   const [n, setN] = useState(30);
   const days: [string, Entry[]][] = [];
   entries.slice(0, n).forEach(e => { const last = days[days.length - 1]; if (last && last[0] === e.date) last[1].push(e); else days.push([e.date, [e]]); });
-  if (!entries.length) return <div className="card pastel"><p style={{ margin: 0 }}>Ton journal est vide pour l’instant. Commence par une émotion, un repas ou quelques lignes.</p></div>;
+  if (!entries.length) return <Empty icon="journal" title="Ton journal t’attend">Une émotion, un repas ou quelques lignes : tout compte, même court.</Empty>;
   return <>
     {days.map(([d, es]) => <div key={d}><h3>{d === todayIso() ? 'Aujourd’hui' : frLong(d)}</h3><div className="list">{es.map(e => <EntryCell key={e.kind + e.row.id} e={e} onOpen={open} />)}</div></div>)}
     {entries.length > n && <button className="btn wide" onClick={() => setN(n + 30)}>Voir plus</button>}
@@ -83,11 +83,12 @@ export default function Journal({ sub, go }: { sub?: string; go: (t: Tab, s?: st
       <div className="page-h"><h1>Journal</h1></div>
       <Seg items={[['fil', 'Fil'], ['calendrier', 'Calendrier'], ['bilan', 'Bilan']]} value={view} onChange={v => go('journal', v === 'fil' ? undefined : v)} />
       {view === 'fil' && <>
-        <button className="fam-btn" style={{ width: '100%', minHeight: 64, background: 'var(--lilas-pastel)', marginBottom: 8 }} onClick={() => setSheet({ kind: 'emotion' })}>
-          <Icon n="heart" /><span className="grow">Comment je me sens ?<small className="note" style={{ display: 'block', fontWeight: 400, color: 'var(--texte)' }}>La roue des émotions, en trois touches</small></span></button>
-        <div className="grid2" style={{ marginBottom: 8 }}>
-          <button className="btn soft" style={{ minHeight: 52 }} onClick={() => setSheet({ kind: 'repas' })}>Noter un repas</button>
-          <button className="btn soft" style={{ minHeight: 52 }} onClick={() => setSheet({ kind: 'ecrire' })}><Icon n="pen" />Écrire</button>
+        <div className="tiles">
+          <button className="tile" onClick={() => setSheet({ kind: 'emotion' })}>
+            <span className="petals" aria-hidden="true">{Object.values(FAM_COLOR).map((c, i) => <i key={i} style={{ background: c, transform: `rotate(${i * 45}deg) translateY(-9px)` }} />)}</span>
+            <b>Émotion</b><small>Comment je me sens</small></button>
+          <button className="tile" onClick={() => setSheet({ kind: 'repas' })}><span className="ico"><Icon n="cuisine" /></span><b>Repas</b><small>Faim et satiété</small></button>
+          <button className="tile" onClick={() => setSheet({ kind: 'ecrire' })}><span className="ico"><Icon n="pen" /></span><b>Écrire</b><small>Texte libre</small></button>
         </div>
         <Timeline entries={entries} open={open} />
       </>}

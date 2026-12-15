@@ -84,7 +84,7 @@ export default function Player({ sessions, startType, onClose }: { sessions: Ses
         <h3>Exercices, dans l’ordre</h3>
         {list.length ? <div className="list">{list.map((id, i) => (
           <div className="cell" key={id}><span className="num" style={{ width: 22 }}>{i + 1}</span><span className="grow">{EXI[id].n}<small>{recordOf(sessions, id) ? 'Record ' + unitTxt(EXI[id], recordOf(sessions, id)) : 'Pas encore de record'}</small></span>
-            <button className="icon-btn" aria-label={'Monter ' + EXI[id].n} disabled={!i} onClick={() => { const l = list.slice(); [l[i - 1], l[i]] = [l[i], l[i - 1]]; setList(l); }} style={{ transform: 'rotate(90deg)' }}><Icon n="back" /></button>
+            <button className="icon-btn" aria-label={'Monter ' + EXI[id].n} disabled={!i} onClick={() => { const l = list.slice(); [l[i - 1], l[i]] = [l[i], l[i - 1]]; setList(l); }}><Icon n="up" /></button>
             <button className="icon-btn" aria-label={'Retirer ' + EXI[id].n} onClick={() => setList(list.filter(x => x !== id))}><Icon n="close" /></button></div>))}</div>
           : <p className="muted">Choisis au moins un exercice ci-dessous.</p>}
         <details className="card"><summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', fontWeight: 600, cursor: 'pointer' }}>Ajouter un exercice</summary>

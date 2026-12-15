@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Icon, LineChart, Ring, Seg, Sheet, Chips, useToast } from '../core/ui';
+import { Icon, LineChart, Ring, Seg, Sheet, Chips, useToast, Empty } from '../core/ui';
 import { useRows } from '../core/hooks';
 import { db, uid } from '../core/db';
 import { frLong, frShort, todayIso } from '../core/util';
@@ -23,11 +23,16 @@ export function RegularityBars({ sessions }: { sessions: Session[] }) {
 
 export function WeekHero({ sessions, compact }: { sessions: Session[]; compact?: boolean }) {
   const w = weekInfo(sessions);
+  const status = w.count >= 3 ? 'Dans ta zone' : w.count > 0 ? 'En route' : 'À démarrer';
   return (
     <div className="hero">
-      <div className="row" style={{ gap: 16, flexWrap: 'nowrap' }}>
+      <div className="hero-top">
         <Ring value={w.count} max={5} color="var(--menthe)" label={`${w.count} séance${w.count > 1 ? 's' : ''} cette semaine, objectif 3 à 5`} sub={'séance' + (w.count > 1 ? 's' : '')} />
-        <div className="grow"><b style={{ fontSize: 17 }}>Cette semaine</b><p style={{ margin: '4px 0 0' }}>{heroMsg(w.count)}</p></div>
+        <div className="hero-txt">
+          <span className={'badge' + (w.count >= 3 ? ' vif' : '')}>{status}</span>
+          <b>Cette semaine</b>
+          <p>{heroMsg(w.count)}</p>
+        </div>
       </div>
       {!compact && <div className="days" aria-label="Jours de la semaine">{w.days.map(d => <span key={d.date} className={(d.on ? 'on ' : '') + (d.today ? 'auj' : '')} aria-label={frLong(d.date) + (d.on ? ', séance faite' : '')}>{d.label}</span>)}</div>}
     </div>
@@ -107,9 +112,9 @@ export default function Sport({ sub, go }: { sub?: string; go: (t: Tab, s?: stri
         {raw === undefined ? null : sorted.length ? <div className="list">{sorted.slice(0, 40).map(s => {
           const recs = s.items.filter(i => i.best >= recordOf(sessions, i.ex) && sessions.filter(x => x.items?.some(y => y.ex === i.ex && y.best === i.best)).sort((a, b) => (a.date + a.ts) < (b.date + b.ts) ? -1 : 1)[0]?.id === s.id).length;
           return <button className="cell" key={s.id} onClick={() => setEntry(s)}>
-            <span className="grow"><b>{frLong(s.date)}</b><small>{TYPES[s.type] || s.type} · {s.items.map(i => EXI[i.ex]?.n.split(' (')[0].toLowerCase() + ' ' + unitTxt(EXI[i.ex] || { u: 'reps' } as any, i.best)).join(', ')}</small></span>
+            <span className="grow"><b>{frLong(s.date)}</b><small>{TYPES[s.type] || s.type} · {s.items.length} exercice{s.items.length > 1 ? 's' : ''}</small><small className="clip">{s.items.map(i => EXI[i.ex]?.n.split(' (')[0] + ' ' + unitTxt(EXI[i.ex] || { u: 'reps' } as any, i.best)).join(' · ')}</small></span>
             {recs > 0 && <span className="badge">{recs > 1 ? recs + ' records' : 'Record'}</span>}<span className="chev"><Icon n="next" /></span></button>;
-        })}</div> : <div className="card pastel"><p style={{ margin: 0 }}>Aucune séance notée pour l’instant. Lance une séance guidée ou note-en une avec le bouton plus.</p></div>}
+        })}</div> : <Empty icon="sport" title="Pas encore de séance">Lance une séance guidée juste au-dessus, ou note une séance faite avec le bouton plus.</Empty>}
       </> : <Progression sessions={sessions} />}
       {player && <Player sessions={sessions} startType={player} onClose={() => setPlayer(null)} />}
       {entry && <Entry sessions={sessions} edit={entry === 'new' ? undefined : entry} onClose={() => setEntry(null)} />}

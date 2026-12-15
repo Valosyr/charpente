@@ -84,6 +84,12 @@ export default function Bilan({ em, me, no }: { em: Emotion[]; me: Meal[]; no: N
     </div>
     <div className="print-area">
       <h2 style={{ marginTop: 0 }}>Bilan du {frDay(s.from)} au {frDay(s.to)}</h2>
+      <div className="grid3" style={{ marginBottom: 16 }}>
+        <div className="kpi t"><span className="note">Émotions</span><b>{s.nE}</b><span className="note">notées</span></div>
+        <div className="kpi t-mandarine" style={{ background: 'var(--mandarine-pastel)' }}><span className="note">Repas</span><b>{s.nM}</b><span className="note">notés</span></div>
+        <div className="kpi"><span className="note">Intensité</span><b>{s.avgInt ? dec(s.avgInt) : '–'}</b><span className="note">moyenne sur 5</span></div>
+      </div>
+      {s.fams[0] && <p className="context" style={{ margin: '0 4px 16px' }}>Famille la plus présente : <b>{s.fams[0].name.toLowerCase()}</b>{s.fams[1] ? ', puis ' + s.fams[1].name.toLowerCase() : ''}.</p>}
       <div className="card">
         <h3>Émotions</h3>
         <p style={{ marginTop: 0 }}>{s.nE ? `${s.nE} émotion${s.nE > 1 ? 's' : ''} notée${s.nE > 1 ? 's' : ''}, intensité moyenne ${dec(s.avgInt || 0)} sur 5.` : 'Aucune émotion notée sur la période.'}</p>

@@ -59,12 +59,12 @@ function Seche({ c }: { c: CuisineData }) {
     <h3>Apports prévus cette semaine</h3>
     <p className="note">Midi et soir d’après le menu, hors petits-déjeuners et en-cas.</p>
     {days.length ? <div className="list">{days.map(x => <div className="cell" key={x.d} style={{ display: 'block' }}>
-      <div className="spread"><b>{frLong(x.d)}</b><span className="note">{Math.round(x.kcal)} kcal · {Math.round(x.p)} g prot.{x.partial ? ' · partiel' : ''}</span></div>
+      <div className="spread"><b>{frLong(x.d)}</b><span className="note">{Math.round(x.kcal)} kcal · {Math.round(x.p)} g prot.{x.partial ? ' · estimation incomplète' : ''}</span></div>
       {T.kcal > 0 && <div className="meter" title="Énergie"><i style={{ width: Math.min(100, x.kcal / T.kcal * 100) + '%', background: 'var(--mandarine)' }} /></div>}
       {T.p > 0 && <div className="meter" title="Protéines"><i style={{ width: Math.min(100, x.p / T.p * 100) + '%', background: 'var(--menthe)' }} /></div>}
       <small className="note">{x.items.map((i: any) => i.title).join(' · ')}</small></div>)}</div>
       : <p className="muted">Pas de menu cette semaine, ou recettes sans valeurs nutritionnelles.</p>}
-    {T.kcal > 0 && days.length > 0 && <p className="note">Barre orange : énergie des repas prévus face à ton repère. Barre verte : protéines.</p>}
+    {days.length > 0 && <p className="note">{T.kcal > 0 ? 'Barre orange : énergie des repas prévus face à ton repère. Barre verte : protéines. ' : ''}« Estimation incomplète » : certains ingrédients n’ont pas de valeurs nutritionnelles, le total réel est un peu plus haut.</p>}
   </>;
 }
 

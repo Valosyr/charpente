@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Icon, Sheet, useToast } from '../core/ui';
+import { Icon, Sheet, useToast, Empty } from '../core/ui';
 import { eur, frLong, todayIso } from '../core/util';
 import { MP } from './mp';
 import { Art, RecipeSheet } from './Recettes';
@@ -72,10 +72,9 @@ export default function Menu({ c, go }: { c: CuisineData; go: (t: Tab, s?: strin
     const nw = composeWeek(c, weekId, salt); await saveWeek(nw);
     toast(salt ? 'Nouveau menu proposé' : 'Menu prêt');
   }
-  if (!w) return <>{nav}<div className="card pastel">
-    <p style={{ marginTop: 0 }}>{c.recipes.length ? 'Pas encore de menu pour cette semaine.' : 'Pour composer un menu, il faut des recettes : importe la sauvegarde du planificateur depuis les réglages, ou ajoute tes recettes dans l’onglet Recettes.'}</p>
-    {c.recipes.length > 0 && off >= 0 && <button className="btn go wide" onClick={() => compose()}>Composer le menu</button>}
-  </div></>;
+  if (!w) return <>{nav}{c.recipes.length
+    ? <Empty icon="cuisine" title="Pas encore de menu" action={off >= 0 ? 'Composer le menu' : undefined} onAction={() => compose()}>Le menu choisit tes recettes selon la saison, ton budget et ce qu’il te reste.</Empty>
+    : <Empty icon="cuisine" title="Aucune recette pour l’instant">Importe la sauvegarde du planificateur depuis les réglages (roue dentée dans Aujourd’hui), ou ajoute tes recettes dans l’onglet Recettes.</Empty>}</>;
 
   const sh = shop(c, w), bud = c.prefs.budget || [70, 90];
   const days: Record<string, number[]> = {};
@@ -96,12 +95,16 @@ export default function Menu({ c, go }: { c: CuisineData; go: (t: Tab, s?: strin
       <div className="kpi"><span className="note">Repas prévus</span><b>{w.meals.filter((m: any, i: number) => m.cov && !MP.isOut(w, i)).length}</b><span className="note">{w.portions} part{w.portions > 1 ? 's' : ''} par repas</span></div>
     </div>
     {sh.paid > bud[1] && <div className="card pastel"><p style={{ marginTop: 0 }}>L’estimation dépasse ton budget d’environ {eur(sh.paid - bud[1])}.</p><button className="btn soft wide" onClick={lighten}>Proposer un échange moins cher</button></div>}
-    {Object.keys(days).sort().map(d => <div key={d}>
+    {Object.keys(days).sort().map(d => <div key={d} className={'day' + (d === todayIso() ? ' today' : '') + (d < todayIso() ? ' past' : '')}>
       <h3>{d === todayIso() ? 'Aujourd’hui' : frLong(d)}</h3>
-      <div className="list">{days[d].map(i => { const e = eventOf(w, i), r = e && c.byId[e.rid], out = MP.isOut(w, i); return (
-        <button className="cell" key={i} onClick={() => setAct(i)} style={{ opacity: out ? .55 : 1 }}>
-          <Art r={out ? null : r} cat={c.cat} size={52} />
-          <span className="grow"><span className="note" style={{ display: 'block' }}>{w.meals[i].s === 'midi' ? 'Midi' : 'Soir'}</span>{out ? 'Je mange ailleurs' : r ? r.title : 'Pas de recette trouvée'}<small>{out ? '' : mealLabel(w, e, i)}</small></span>
+      <div className="meals">{days[d].map(i => { const e = eventOf(w, i), r = e && c.byId[e.rid], out = MP.isOut(w, i), lab = out ? '' : mealLabel(w, e, i), cook = lab.startsWith('À cuisiner'); return (
+        <button className={'meal-card' + (out ? ' out' : '')} key={i} onClick={() => setAct(i)}>
+          <Art r={out ? null : r} cat={c.cat} size={64} />
+          <span className="grow">
+            <span className="slot">{w.meals[i].s === 'midi' ? 'Midi' : 'Soir'}</span>
+            <b>{out ? 'Je mange ailleurs' : r ? r.title : 'Pas de recette trouvée'}</b>
+            {lab && <span className={'badge' + (cook ? '' : ' plain')}>{lab}</span>}
+          </span>
           <span className="chev"><Icon n="next" /></span></button>); })}</div>
     </div>)}
     {off >= 0 && <button className="btn wide" style={{ marginTop: 16 }} onClick={() => compose(String(Date.now()))}>Proposer un autre menu</button>}

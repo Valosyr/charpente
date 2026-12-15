@@ -40,13 +40,20 @@ export default function Today({ go, openSettings }: { go: (t: Tab, s?: string) =
       <p className="muted" style={{ marginTop: -8 }}>{frLong(t)}</p>
 
       <WeekHero sessions={sessions} />
-      <div className="card pastel t-lagon"><p style={{ margin: 0 }}>{contextMsg(sessions)}</p></div>
+      <p className="context">{contextMsg(sessions)}</p>
 
-      <div className="grid2" style={{ marginBottom: 8 }}>
-        <button className="btn soft t-lilas" style={{ minHeight: 56 }} onClick={() => go('journal', 'emotion')}><Icon n="heart" />Comment je me sens ?</button>
-        <button className="btn soft t-lilas" style={{ minHeight: 56 }} onClick={() => go('journal', 'ecrire')}><Icon n="pen" />Écrire</button>
+      <div className="shortcuts t-lilas">
+        <button className={'shortcut' + (feltToday ? ' on' : '')} onClick={() => go('journal', 'emotion')}>
+          <span className="ico"><Icon n="heart" /></span>
+          <span className="grow"><b>Comment je me sens ?</b><small>{feltToday ? 'Déjà noté aujourd’hui, tu peux en ajouter' : 'La roue des émotions, en trois touches'}</small></span>
+          <span className="chev"><Icon n="next" /></span>
+        </button>
+        <button className="shortcut" onClick={() => go('journal', 'ecrire')}>
+          <span className="ico"><Icon n="pen" /></span>
+          <span className="grow"><b>Écrire</b><small>Quelques lignes, pour toi</small></span>
+          <span className="chev"><Icon n="next" /></span>
+        </button>
       </div>
-      {feltToday && <p className="note">Émotion notée aujourd’hui.</p>}
 
       <h2>Repas du jour</h2>
       {meals.length ? <div className="list t-mandarine">{meals.map(({ m, i }: any) => {
